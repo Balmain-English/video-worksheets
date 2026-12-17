@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Material Developer — Kashi Ropeway Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F7F4;--surface:#FFFFFF;--surface2:#F1EFE8;
+  --border:rgba(0,0,0,0.11);--border2:rgba(0,0,0,0.2);
+  --text:#1A1A18;--text2:#6B6B67;--text3:#9A9A96;
+  --green-bg:#EAF3DE;--green-bd:#97C459;--green-tx:#27500A;
+  --amber-bg:#FAEEDA;--amber-bd:#EF9F27;--amber-tx:#633806;
+  --red-bg:#FCEBEB;--red-bd:#F09595;--red-tx:#791F1F;
+  --fatal-bd:#E24B4A;--fatal-tx:#501313;
+  --blue-bg:#E6F1FB;--blue-bd:#85B7EB;--blue-tx:#0C447C;
+  --r3-bg:#C5E4A0;--r3-bd:#4C9A1E;--r3-tx:#1B4407;
+  --r2-bg:#E6F3D6;--r2-bd:#A6CF74;--r2-tx:#2F5A12;
+  --r1-bg:#F1DFA6;--r1-bd:#BC8F1F;--r1-tx:#5A4006;
+  --r0-bg:#FBE4E2;--r0-bd:#EBA09C;--r0-tx:#7A1F1F;
+  --rf-bg:#F7CFCC;--rf-bd:#D63C3A;--rf-tx:#4A1010;
+  --r:10px;--rs:6px
+}
+body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 4rem}
+.page-header{width:100%;max-width:740px;margin-bottom:1.75rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-title{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.level-tag{font-size:11px;font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;background:var(--blue-bg);color:var(--blue-tx);border:.5px solid var(--blue-bd);border-radius:20px;padding:3px 10px}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:1.75rem;width:100%;max-width:740px;box-shadow:0 1px 5px rgba(0,0,0,0.05)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:.5px solid var(--border);gap:1rem}
+.char-name{font-size:15px;font-weight:500;margin-bottom:2px}
+.char-role{font-size:12px;color:var(--text2)}
+.header-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.step-track{display:flex;gap:4px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s}
+.dot.done{background:#639922}.dot.active{background:#378ADD}.dot.emg{background:#E24B4A}
+.score-pill{font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:500;background:var(--green-bg);color:var(--green-tx);border:.5px solid var(--green-bd);border-radius:20px;padding:4px 12px;min-width:60px;text-align:center}
+.time-label{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);font-weight:500;margin-bottom:.5rem}
+.emg-alert{background:var(--red-bg);border:.5px solid var(--red-bd);border-radius:var(--rs);padding:10px 14px;font-size:13px;color:var(--red-tx);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.context-tag{background:var(--surface2);border-left:3px solid var(--blue-bd);border-radius:0 var(--rs) var(--rs) 0;padding:8px 12px;font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:.9rem}
+.context-tag b{color:var(--text);font-weight:500}
+.vocab-row{margin-bottom:1rem;font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.vpill{display:inline-block;font-size:11px;font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;background:var(--blue-bg);color:var(--blue-tx);border-radius:var(--rs);padding:2px 8px}
+.scenario{font-size:15px;line-height:1.75;color:var(--text);margin-bottom:1.5rem}
+.dq-box{margin-bottom:1rem;padding:10px 14px;border-radius:var(--rs);background:var(--amber-bg);border:.5px solid var(--amber-bd);color:var(--amber-tx);font-size:13.5px;line-height:1.55}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem}
+.opt-btn{text-align:left;padding:14px 16px;border:.5px solid var(--border);border-radius:var(--rs);background:var(--surface);cursor:pointer;font-family:inherit;font-size:14px;color:var(--text);line-height:1.55;transition:background .15s,border-color .15s;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%}
+.opt-btn:hover:not(:disabled){background:var(--surface2);border-color:var(--border2)}
+.opt-btn:disabled{cursor:default}
+.opt-btn:focus-visible,.nxt:focus-visible,.replay:focus-visible,.start:focus-visible,.sec-btn:focus-visible{outline:2px solid var(--blue-bd);outline-offset:2px}
+.opt-btn.r3{background:var(--r3-bg);border-color:var(--r3-bd);color:var(--r3-tx)}
+.opt-btn.r2{background:var(--r2-bg);border-color:var(--r2-bd);color:var(--r2-tx)}
+.opt-btn.r1{background:var(--r1-bg);border-color:var(--r1-bd);color:var(--r1-tx)}
+.opt-btn.r0{background:var(--r0-bg);border-color:var(--r0-bd);color:var(--r0-tx)}
+.opt-btn.rf{background:var(--rf-bg);border-color:var(--rf-bd);color:var(--rf-tx)}
+.opt-btn.picked{box-shadow:0 0 0 2px currentColor}
+.opt-btn.dim{opacity:.75}
+.ptag{flex-shrink:0;font-size:11px;font-weight:500;font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;padding:2px 8px;border-radius:20px;white-space:nowrap;margin-top:2px;visibility:hidden;border:.5px solid transparent;background:rgba(255,255,255,.55)}
+.ptag.show{visibility:visible}
+.ptag.r3{border-color:var(--r3-bd)}.ptag.r2{border-color:var(--r2-bd)}.ptag.r1{border-color:var(--r1-bd)}.ptag.r0{border-color:var(--r0-bd)}.ptag.rf{border-color:var(--rf-bd)}
+.fbox{padding:14px 16px;border-radius:var(--rs);font-size:14px;line-height:1.65;margin-bottom:1.25rem;display:none}
+.fbox.show{display:block}
+.fb-rate{display:inline-block;font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.fb-r3{background:var(--r3-bg);border:.5px solid var(--r3-bd);color:var(--r3-tx)}
+.fb-r2{background:var(--r2-bg);border:.5px solid var(--r2-bd);color:var(--r2-tx)}
+.fb-r1{background:var(--r1-bg);border:.5px solid var(--r1-bd);color:var(--r1-tx)}
+.fb-r0{background:var(--r0-bg);border:.5px solid var(--r0-bd);color:var(--r0-tx)}
+.fb-rf{background:var(--rf-bg);border:1px solid var(--rf-bd);color:var(--rf-tx)}
+.score-pill.neg{background:var(--r0-bg);color:var(--r0-tx);border-color:var(--r0-bd)}
+.tally{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:1.5rem}
+.tchip{font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:3px 10px;border-radius:20px;border:.5px solid}
+.tchip.r3{background:var(--r3-bg);border-color:var(--r3-bd);color:var(--r3-tx)}
+.tchip.r2{background:var(--r2-bg);border-color:var(--r2-bd);color:var(--r2-tx)}
+.tchip.r1{background:var(--r1-bg);border-color:var(--r1-bd);color:var(--r1-tx)}
+.tchip.r0{background:var(--r0-bg);border-color:var(--r0-bd);color:var(--r0-tx)}
+.tchip.rf{background:var(--rf-bg);border-color:var(--rf-bd);color:var(--rf-tx)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.nxt{padding:10px 22px;background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rs);font-family:inherit;font-size:14px;color:var(--text);cursor:pointer;transition:background .15s;display:none}
+.nxt:hover{background:var(--surface2)}
+.nxt.show{display:inline-block}
+.fin{text-align:center}
+.fin-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem}
+.fin-num{font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:60px;font-weight:500;line-height:1;margin-bottom:4px}
+.fin-max{font-size:14px;color:var(--text2);margin-bottom:1.25rem}
+.bar-bg{background:var(--surface2);border-radius:20px;height:10px;overflow:hidden;margin-bottom:1.5rem}
+.bar-fill{height:10px;border-radius:20px;background:#639922;width:0%;transition:width .9s cubic-bezier(.34,1.4,.64,1)}
+.fin-grade{font-size:17px;font-weight:500;margin-bottom:.75rem}
+.fin-text{font-size:15px;line-height:1.75;text-align:left}
+.log-wrap{margin-top:1.25rem;text-align:left;border:.5px solid var(--border);border-radius:var(--rs);overflow:hidden}
+.log-wrap summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:500;background:var(--surface2);color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.log-wrap summary::-webkit-details-marker{display:none}
+.log-wrap summary::after{content:'▾';font-size:12px;color:var(--text2)}
+.log-wrap[open] summary::after{content:'▴'}
+.log-list{padding:8px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;max-height:360px;overflow-y:auto}
+.log-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:8px;border-bottom:.5px solid var(--border)}
+.log-item:last-child{border-bottom:none;padding-bottom:2px}
+.log-step{font-weight:500;color:var(--text)}
+.log-choice{color:var(--text2);font-size:12.5px;margin-top:2px}
+.log-item .ptag{visibility:visible;margin-top:0}
+.vfooter{margin-top:1.5rem;padding-top:1rem;border-top:.5px solid var(--border);font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:4px;align-items:center;text-align:left}
+.fin-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:1.5rem}
+.replay,.sec-btn{padding:10px 22px;background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rs);font-family:inherit;font-size:14px;color:var(--text);cursor:pointer;transition:background .15s}
+.replay:hover,.sec-btn:hover{background:var(--surface2)}
+.replay{background:var(--text);color:#fff;border-color:var(--text)}
+.replay:hover{opacity:.88;background:var(--text)}
+[hidden]{display:none!important}
+.intro-kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:500;margin-bottom:.5rem}
+.intro-title{font-size:26px;font-weight:500;line-height:1.25;margin-bottom:.75rem}
+.intro-lead{font-size:15px;line-height:1.75;color:var(--text);margin-bottom:1.1rem}
+.src-box{font-size:13px;line-height:1.6;color:var(--text2);background:var(--surface2);border:.5px solid var(--border);border-radius:var(--rs);padding:10px 14px;margin-bottom:1.5rem}
+.src-box a{color:var(--blue-tx);text-decoration:underline;text-underline-offset:2px}
+.intro-sec{margin-bottom:1.5rem}
+.intro-h{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);font-weight:500;margin-bottom:.6rem}
+.intro-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fact{background:var(--surface2);border-radius:var(--rs);padding:12px 14px;text-align:center}
+.fact b{display:block;font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:500}
+.fact span{font-size:12px;color:var(--text2)}
+.intro-steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.6}
+.intro-steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start}
+.intro-steps li::before{content:counter(s);flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue-tx);font-family:'DM Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.legend{display:flex;flex-direction:column;gap:6px}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:.5px solid;border-radius:var(--rs);font-size:13px}
+.lg .ptag{visibility:visible}
+.lg.r3{background:var(--r3-bg);border-color:var(--r3-bd);color:var(--r3-tx)}
+.lg.r2{background:var(--r2-bg);border-color:var(--r2-bd);color:var(--r2-tx)}
+.lg.r1{background:var(--r1-bg);border-color:var(--r1-bd);color:var(--r1-tx)}
+.lg.r0{background:var(--r0-bg);border-color:var(--r0-bd);color:var(--r0-tx)}
+.intro-warn{font-size:13px;line-height:1.6;color:var(--red-tx);background:var(--red-bg);border:.5px solid var(--red-bd);border-radius:var(--rs);padding:10px 14px;margin-top:10px}
+.start{width:100%;padding:14px 24px;background:var(--text);color:#fff;border:none;border-radius:var(--rs);font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.start:hover{opacity:.88}
+@media(max-width:520px){
+  .intro-title{font-size:22px}
+  .intro-facts{grid-template-columns:1fr}
+  .card{padding:1.25rem}
+  .card-header{flex-direction:column}
+  .header-right{width:100%;justify-content:space-between}
+  .fin-num{font-size:44px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .card{box-shadow:none;border:none;max-width:100%;padding:0}
+  .page-header,.fin-actions{display:none!important}
+  .log-list{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="page-header">
+  <div class="page-title">Training Design &middot; Urban Ropeway Operations</div>
+  <div class="level-tag">Strong B1–B2 CEFR</div>
+</div>
+
+<div class="card" id="intro">
+  <div class="intro-kicker">Instructional Design &middot; Public Transit Ropeway</div>
+  <h1 class="intro-title">Preparing the Team for India&rsquo;s First Urban Ropeway</h1>
+  <p class="intro-lead">You are <strong>Ananya Deshmukh</strong>, Lead Training Material Developer for the <strong>Kashi Ropeway Readiness Programme</strong> in Varanasi, Uttar Pradesh. Stretching roughly <strong>4 km</strong> from Varanasi Cantonment Railway Station via Vidyapith to Church Square (Girja Ghar / Godowlia), this public transport cable car system is designed to carry about <strong>96,000 passengers per day</strong> through a historic, congested city. Ahead of trial runs and public launch, every manual, visual aid, drill, and assessment you produce will shape how operators, station attendants, technicians, and customer-service staff keep riders safe.</p>
+
+  <div class="src-box">
+    <strong>Source context:</strong> Scenarios in this simulation draw on the DD India news report on the Kashi Ropeway nearing completion (January 2026):
+    <a href="http://www.youtube.com/watch?v=ZuBf3MHehFA" target="_blank" rel="noopener noreferrer">India&rsquo;s 1st urban ropeway in Varanasi nears completion | DD India</a>.
+    Note: Specific roles, internal team incidents, and training dilemmas are fictionalized exercises inspired by the infrastructure, environment, and pre-launch conditions shown in the report.
+  </div>
+
+  <div class="intro-sec">
+    <div class="intro-facts">
+      <div class="fact"><b>12</b><span>training-design decisions</span></div>
+      <div class="fact"><b>2</b><span>safety-critical emergencies</span></div>
+      <div class="fact"><b>40</b><span>points available</span></div>
+    </div>
+  </div>
+
+  <div class="intro-sec">
+    <div class="intro-h">What you will practise</div>
+    <p style="font-size:14px;line-height:1.7;color:var(--text2)">Instructional design vocabulary, role-based curriculum planning, plain-language translation, visual SOPs, accessibility, hazard modeling, assessment rigor, and post-launch learning evaluation in professional English. Three discussion questions appear during the exercise: pause and discuss them with a colleague or trainer. (Duration: 20&ndash;25 minutes.)</p>
+  </div>
+
+  <div class="intro-sec">
+    <div class="intro-h">How to play</div>
+    <ol class="intro-steps">
+      <li><span>Read each scenario, its video reference note, and the key vocabulary pills above it.</span></li>
+      <li><span>Select the best professional decision for developing safe, usable training material. Options shuffle automatically on each attempt.</span></li>
+      <li><span>Read the instant feedback to see why an option is strong, incomplete, weak, or risky.</span></li>
+    </ol>
+  </div>
+
+  <div class="intro-sec">
+    <div class="intro-h">Scoring System</div>
+    <div class="legend">
+      <div class="lg r3"><span>Excellent &mdash; best instructional &amp; safety-driven practice</span><span class="ptag r3">+3</span></div>
+      <div class="lg r2"><span>Good &mdash; acceptable, but misses key controls or rigor</span><span class="ptag r2">+2</span></div>
+      <div class="lg r1"><span>Weak &mdash; flawed training design logic</span><span class="ptag r1">+1</span></div>
+      <div class="lg r0"><span>Poor &mdash; lose 1 point and choose again</span><span class="ptag r0">&minus;1</span></div>
+    </div>
+    <div class="intro-warn"><strong>Safety-Critical Emergencies:</strong> Emergency dilemmas offer only three choices. A critical compromise of training integrity ends the simulation early (Game Over). The best response earns +2 points.</div>
+  </div>
+
+  <div class="intro-sec">
+    <div class="intro-h">Key vocabulary tested</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="vpill">training needs analysis</span>
+      <span class="vpill">plain language</span>
+      <span class="vpill">job aid</span>
+      <span class="vpill">scenario-based learning</span>
+      <span class="vpill">universal accessibility</span>
+      <span class="vpill">version control</span>
+      <span class="vpill">inter-agency coordination</span>
+      <span class="vpill">Lockout-Tagout (LOTO)</span>
+      <span class="vpill">microlearning</span>
+      <span class="vpill">authentic assessment</span>
+      <span class="vpill">spaced repetition</span>
+      <span class="vpill">Kirkpatrick model</span>
+    </div>
+  </div>
+
+  <button class="start" id="start" type="button">Start the simulation &rarr;</button>
+</div>
+
+<div class="card" id="gc" hidden>
+  <div class="card-header">
+    <div>
+      <div class="char-name">Ananya Deshmukh</div>
+      <div class="char-role">Training Material Developer &mdash; Kashi Ropeway Readiness Programme</div>
+    </div>
+    <div class="header-right">
+      <div class="step-track" id="dots" role="img" aria-label="Progress"></div>
+      <div class="score-pill" id="score">0 pts</div>
+    </div>
+  </div>
+  <div class="time-label" id="lbl"></div>
+  <div class="scenario" id="scene"></div>
+  <div class="options" id="opts" role="group" aria-label="Answer options"></div>
+  <div class="fbox" id="fb" role="status" aria-live="polite"></div>
+  <button class="nxt" id="nxt" type="button">Next &rarr;</button>
+</div>
+
+<script>
+/* ── STATE ── */
+const S = { score:0, answered:false, maxScore:40, tally:{r3:0,r2:0,r1:0,r0:0,rf:0}, log:[] };
+const GAME_HTML = document.getElementById('gc').innerHTML;
+let curId = null, curShuffled = [];
+
+/* ── SCENARIO TREE ── */
+const N = {
+d1:{
+  label:"Decision 1: Training Needs Analysis & Role Segmentation",
+  ctx:"<b>Video context:</b> Kashi Ropeway spans ~4 km between Varanasi Cantonment Railway Station and Church Square (Godowlia), targeting ~96,000 daily passengers with multi-level terminals, automated fare gates, overhead cabins, and urban towers.",
+  vocab:["training needs analysis","competency matrix","role segmentation","target audience"],
+  scene:`Operations leadership asks you to save printing costs by creating <strong>one single 200-page generic &ldquo;Ropeway Handbook&rdquo;</strong> for everyone &mdash; drive-station operators, platform attendants, ticketing/fare-gate staff, maintenance technicians, and security personnel &mdash; ahead of trial runs.`,
+  opts:[
+    {t:"Conduct a training needs analysis (TNA) and build a role-based competency matrix separating operators, platform attendants, customer/AFC staff, maintenance technicians, and emergency teams, sharing only one concise core-safety module across all roles.", pts:3, fb:"Excellent instructional design! Role segmentation prevents cognitive overload, ensures each worker masters their critical tasks, and makes sign-off auditable before public service."},
+    {t:"Split the handbook into two broad booklets — “Technical Operations” and “Passenger Service” — without mapping distinct tasks for tower maintenance or emergency response.", pts:2, fb:"A sensible first step, but lumping high-voltage maintenance, control-room dispatch, and emergency response together still leaves critical role-specific gaps."},
+    {t:"Produce the single 200-page handbook to meet the schedule, adding a detailed table of contents so staff can skip chapters that feel irrelevant.", pts:1, fb:"Flawed approach. Asking busy front-line staff to filter a massive manual increases the risk that vital safety duties are missed or misunderstood."},
+    {t:"Adapt an existing seasonal alpine ski-lift operator handbook word-for-word, keeping its generic format for all urban ropeway hires.", pts:-1, fb:"Poor decision! A high-frequency urban transit system serving ~96,000 daily riders over crowded city streets faces very different crowd, AFC, accessibility, and emergency demands than a ski resort."}
+  ],
+  next:"d2"
+},
+d2:{
+  label:"Decision 2: OEM Technical Manuals & Bilingual Plain Language",
+  ctx:"<b>Video context:</b> Gondola cabins clearly display the <b>Bartholet</b> manufacturer logo, while station signage (such as <b>विद्यापीठ / VIDYAPITH</b>) appears in both Hindi (Devanagari) and English.",
+  vocab:["OEM documentation","plain language","terminology glossary","localization"],
+  scene:`The equipment supplier delivers dense, engineering-heavy English <strong>OEM operating manuals</strong>. Many newly hired platform attendants and junior technicians read Hindi much more quickly and accurately than technical English, especially under time pressure.`,
+  opts:[
+    {t:"Partner with engineers and qualified technical translators to create side-by-side bilingual (Hindi–English) plain-language SOPs backed by an illustrated terminology glossary verified against the OEM manual.", pts:3, fb:"Outstanding localization! Verified bilingual plain-language procedures eliminate translation guesswork while staying faithful to the manufacturer&rsquo;s engineering intent and station signage."},
+    {t:"Hire a general freelance translator to convert the full OEM manual directly into Hindi, without technical SME review or simplified quick-reference sheets.", pts:2, fb:"Helpful intent, but literal translations by non-engineers often distort technical ropeway terms (such as clamp, grip, or interlock), creating subtle operational hazards."},
+    {t:"Keep all written manuals in English only, instructing bilingual shift supervisors to explain procedures verbally in Hindi during onboarding.", pts:1, fb:"Inconsistent and untraceable. Informal oral translation varies from supervisor to supervisor, leaving staff without an accurate reference during stressful abnormal events."},
+    {t:"Paste the OEM safety chapters into an unreviewed consumer translation app and print the raw output directly as official floor SOPs.", pts:-1, fb:"High-risk error! Unverified machine translation regularly garbles warnings, negated instructions, and technical nouns &mdash; dangerous inside safety-critical SOPs."}
+  ],
+  next:"d3"
+},
+d3:{
+  label:"Decision 3: Visual Job Aids for Station Emergency Controls",
+  ctx:"<b>Video context:</b> Inside the terminal bay, footage shows an attendant standing right beside a wall-mounted control box with a prominent <b>red Emergency Stop (E-Stop) mushroom button</b> while a cabin approaches.",
+  vocab:["job aid","visual literacy","procedural checklist","error proofing"],
+  scene:`During pre-launch walkthroughs, you notice new platform attendants hesitate over when to trigger a <strong>normal slow/stop request</strong> versus slamming the <strong>red E-Stop mushroom button</strong> when a moving cabin or boarding passenger runs into trouble.`,
+  opts:[
+    {t:"Design laminated, color-coded visual job aids mounted beside each control box showing exact E-stop vs. normal-stop triggers, immediate post-stop checks, and “do not restart without clearance” rules — paired with hands-on drill cards.", pts:3, fb:"Best practice! Point-of-use visual job aids cut hesitation in high-stress seconds and reinforce correct button selection and post-stop safety lockouts."},
+    {t:"Include a well-written, accurate three-paragraph explanation of the E-stop circuit inside the classroom slide deck without creating station-side visual cards.", pts:2, fb:"Accurate content, but knowledge buried in classroom slides fades quickly on a noisy platform. High-stakes controls need point-of-use reminders."},
+    {t:"Hand trainees a small black-and-white electrical schematic during Day 1 orientation and ask them to memorize the panel layout.", pts:1, fb:"Poor match to the audience and task. Attendants need fast, clear behavioral cues &mdash; not dense wiring schematics meant for electrical engineers."},
+    {t:"Write a rule telling staff to hit the red E-stop immediately whenever a passenger asks for directions or drops a scarf, to “always stay extra safe.”", pts:-1, fb:"Flawed logic! Frequent unjustified E-stops cause abrupt braking shocks, strand cabins mid-span over traffic, create panic, and desensitize operators to real emergencies."}
+  ],
+  next:"d4"
+},
+d4:{
+  label:"Decision 4: Low-Visibility & Winter Fog Operating Modules",
+  ctx:"<b>Video context:</b> Exterior shots of the line show cabins and towers disappearing into <b>thick winter fog/haze</b> just a short distance past the station portal.",
+  vocab:["scenario-based learning","environmental hazards","decision tree","operational thresholds"],
+  scene:`While reviewing seasonal conditions in Varanasi, you realize dense fog sharply reduces direct visual sightlines from stations down the corridor. You must author the <strong>adverse-weather operating module</strong> for control-room and station teams.`,
+  opts:[
+    {t:"Build a scenario-based decision tree aligned with OEM and regulatory thresholds covering fog, high winds, and storms — detailing sensor/CCTV confirmation, reduced-speed or hold-on-line triggers, rider announcement scripts, and formal restart sign-off.", pts:3, fb:"Excellent safety training! Decision trees turn vague advice into clear, repeatable actions and eliminate guesswork when visibility drops or storms roll in."},
+    {t:"Add a general slide reminding operators to “reduce speed and stay extra vigilant during heavy fog,” without specifying threshold checks or announcement scripts.", pts:2, fb:"Reasonable awareness, but vague verbs like &ldquo;stay vigilant&rdquo; leave operators guessing under commuter pressure when exact criteria and escalation lines are needed."},
+    {t:"Leave fog-related operating calls to each shift operator’s personal experience so manuals remain flexible and brief.", pts:1, fb:"Risky inconsistency. Without defined decision rules, different operators respond differently to the same visibility hazard, raising operational exposure."},
+    {t:"Omit winter fog procedures from the launch package because public service is scheduled to start around the end of March as winter ends.", pts:-1, fb:"Short-sighted! Post-launch staff will face monsoon storms, dust haze, and the next winter fog season; safety training must cover the full annual operating envelope."}
+  ],
+  next:"d5"
+},
+d5:{
+  label:"Decision 5: Accessibility, Fare Gates & Urban Crowd Flow",
+  ctx:"<b>Video context:</b> Terminal interiors feature automated stainless-steel <b>turnstile fare gates</b> paired with <b>yellow tactile paving</b> lines guiding visually impaired passengers through the concourse.",
+  dq:"Discussion Question 1: How does designing training for a 96,000-passenger-per-day urban public transport ropeway differ from designing training for a seasonal tourist cable car?",
+  vocab:["universal accessibility","tactile paving","crowd management","simulation drill"],
+  scene:`Peak hours will blend daily commuters, families, elderly pilgrims, wheelchair users, and visually impaired passengers passing through automated turnstiles onto moving boarding platforms. You must design the <strong>station flow &amp; accessibility module</strong>.`,
+  opts:[
+    {t:"Create practical concourse diagrams marking tactile-path keep-clear zones, step-by-step fare-gate fault overrides, respectful assistance protocols for mobility- and visually impaired riders, and timed surge-boarding drills.", pts:3, fb:"Strong, inclusive design! Treating accessibility and gate-fault handling as core operational flow keeps boarding safe, dignified, and fast even at heavy passenger volumes."},
+    {t:"Insert a brief memo advising staff to keep the yellow tactile strip clear of bags and to assist older riders politely, without practicing gate-fault resets or surge drills.", pts:2, fb:"Positive baseline awareness, but without rehearsed procedures for gate jams or boarding surges, real queues quickly break down under pressure."},
+    {t:"Dedicate the entire station module to ticket-scanning speed metrics, classifying passenger accessibility as an optional extra handout.", pts:1, fb:"Weak priority setting. Ignoring accessibility bottlenecks slows the entire line and violates safe public-transport standards."},
+    {t:"Instruct attendants to turn away wheelchair users and visually impaired riders during rush hour so automated turnstiles never stall.", pts:-1, fb:"Unacceptable and discriminatory! Public transit systems must be operated inclusively; training must equip staff to assist all passengers safely, not exclude them."}
+  ],
+  next:"d6"
+},
+d6:{
+  label:"Decision 6: Raw Site Footage & Version Control",
+  ctx:"<b>Video context:</b> At ~95% completion, external scaffolding, construction pallets on station floors, and blue protective transit wraps on moving test cabins are still visible inside working areas.",
+  vocab:["instructional media","version control","hazard modeling","staging fidelity"],
+  scene:`A project communications officer offers you raw construction-stage walkthrough video clips to speed up your training film. Looking closely, you see wooden debris near indoor conveyor rails and workers standing close to moving cabins without final public barriers.`,
+  opts:[
+    {t:"Decline the raw clips for SOP demonstrations, log the visual hazards, and use controlled, compliant shoots (or clearly watermarked “DRAFT — NOT FOR LIVE OPS” diagrams under strict version control) until handover finishes.", pts:3, fb:"Exemplary professional judgment! Visuals teach powerful habits; trainees unconsciously copy whatever looks &ldquo;normal&rdquo; in a training video, so staging fidelity matters enormously."},
+    {t:"Use the clips purely as a brief site-orientation intro with a small text warning on the opening slide, even though clutter and close-proximity standing remain visible in later frames.", pts:2, fb:"Partial safeguard, but a tiny opening disclaimer is easy to miss &mdash; learners still absorb unsafe positioning cues visually."},
+    {t:"Crop tightly around the cabin door to hide floor debris, while keeping clips of staff standing within arm’s reach of moving overhead carriers to save filming costs.", pts:1, fb:"Flawed trade-off. Saving a small filming budget by embedding unsafe proximity habits creates costly behavioral errors later."},
+    {t:"Upload the unedited construction clips directly to the Learning Management System (LMS) labeled as “Official Boarding & Inspection Procedures” to hit the deadline.", pts:-1, fb:"Dangerous error! Training materials must never normalize construction-zone clutter or missing barriers as standard live operating conditions."}
+  ],
+  next:"e1"
+},
+e1:{
+  label:"EMERGENCY 1: Pre-Launch Deadline vs. Safety Sign-Off",
+  isEmergency:true,
+  ctx:"<b>Video context:</b> Officials emphasize completing construction and running extensive trials before launching Varanasi&rsquo;s landmark public ropeway around the end of March.",
+  vocab:["training integrity","risk escalation","phased readiness","competency sign-off"],
+  scene:`<strong>CRITICAL PRE-LAUNCH ALERT:</strong> Two weeks before the target public launch, a senior stakeholder pressures you to drop the final practical <strong>emergency evacuation &amp; urban drop-zone module</strong> and stamp all platform staff &ldquo;Certified&rdquo; to avoid delaying inauguration publicity. A mock drill just revealed half the attendants confuse the intercom escalation chain.`,
+  opts:[
+    {t:"Refuse premature sign-off, escalate a formal written risk memo linking the intercom and evacuation gaps directly to passenger safety, and propose an intensive catch-up drill timetable before public service opens.", pts:2, fb:"Decisive, ethical leadership! Protecting certification integrity and presenting a practical remediation schedule lets leadership manage launch risk transparently without putting passengers in danger."},
+    {t:"Agree verbally to let partially trained attendants work live boarding on Day 1 while promising to distribute a printed PDF recap of evacuation steps after opening week.", pts:1, fb:"Unsafe compromise. A passive PDF read after launch does not fix live intercom confusion when a real stoppage happens during crowded Day 1 operations."},
+    {t:"Sign every competency certificate as “100% Complete” to protect the inauguration headline, hoping no evacuation is needed in the opening months.", pts:0, isGameOver:true, fb:"<strong>GAME OVER.</strong> Falsifying training sign-off destroys professional credibility, exposes leadership to severe regulatory and legal liability, and leaves untrained staff helpless if a stoppage occurs over crowded streets."}
+  ],
+  next:"d7"
+},
+d7:{
+  label:"Decision 7: Urban Over-Flight Evacuation & Multi-Agency Manuals",
+  ctx:"<b>Video context:</b> The route crosses directly over congested historic lanes and busy streets frequented by auto-rickshaws, motorbikes, pedestrians, and tourists heading toward Godowlia / Church Square.",
+  vocab:["inter-agency coordination","exclusion zone","tabletop exercise","PA script"],
+  scene:`Unlike a remote mountain ski lift, an extended stoppage here could leave passengers suspended above crowded city traffic. You are drafting the <strong>joint emergency evacuation handbook</strong> involving ropeway staff, city police, fire, and medical teams.`,
+  opts:[
+    {t:"Co-author an inter-agency emergency playbook with tower-by-tower road access maps, street-level cordoning/exclusion zones, calm bilingual cabin-reassurance scripts, and a joint tabletop-exercise guide for fire and police leads.", pts:3, fb:"Outstanding urban-transit planning! Ropeway rescues above live traffic fail without pre-agreed access points, crowd cordons, and calm bilingual messaging."},
+    {t:"Copy a standard mountain rope-evacuation checklist and email it to local emergency offices without mapping narrow street access or joint command roles.", pts:2, fb:"Good technical start, but mountain checklists miss urban traffic realities, auto-rickshaw clearance, overhead cables, and city-agency handovers."},
+    {t:"Train only the internal drive-station operators on evacuation steps, assuming local police and fire teams will organize street traffic on their own if called.", pts:1, fb:"Dangerous silo thinking. Emergency coordination must be rehearsed before an incident &mdash; not invented over congested lanes during a stoppage."},
+    {t:"Add a line instructing operators to tell stranded riders to pry open cabin doors and climb down via nearby roofs if a stoppage exceeds 10 minutes.", pts:-1, fb:"Potentially fatal guidance! Self-evacuation from suspended cabins leads to deadly falls; passengers must remain inside and wait for trained rescue crews."}
+  ],
+  next:"d8"
+},
+d8:{
+  label:"Decision 8: Maintenance, Overhead Gantries & Working-at-Height Packs",
+  ctx:"<b>Video context:</b> Footage highlights tall tubular steel towers with multi-sheave roller assemblies and maintenance catwalks, plus indoor overhead conveyor rails and gantries inside the terminals.",
+  vocab:["Lockout-Tagout (LOTO)","task analysis","working at height","visual inspection"],
+  scene:`Engineering asks you to turn raw service records into <strong>practical training packages for mechanical and electrical technicians</strong> responsible for morning line checks on tower roller batteries and terminal conveyor rails.`,
+  opts:[
+    {t:"Run a task analysis with senior engineers to produce LOTO isolation checklists, harness/fall-protection sign-offs, torque check sheets, and photo-based “normal vs. reportable defect” guides for rollers and overhead rails.", pts:3, fb:"Top-tier technical training design! Pairing Lockout-Tagout verification with clear go/no-go defect photos catches wear early and prevents maintenance fatalities."},
+    {t:"Build general classroom slides covering generic factory safety and attach manufacturer spec PDFs, without task-specific LOTO steps or defect comparison photos.", pts:2, fb:"Solid background info, but lacks the concrete, task-level prompts technicians need when inspecting specific tower and gantry hardware at height."},
+    {t:"Skip written task guides and rely on informal job shadowing with one experienced technician, using no signed verification checklist.", pts:1, fb:"Fragile system. Shadowing preserves undocumented shortcuts and makes it impossible to verify whether a new technician mastered every safety check."},
+    {t:"Replace height-rescue and electrical isolation documentation with one laminated slogan poster (“Work Smart, Stay Safe”) to avoid slowing morning inspections.", pts:-1, fb:"Severely negligent! Slogans cannot replace step-by-step electrical isolation, fall arrest, or mechanical inspection controls on elevated machinery."}
+  ],
+  next:"d9"
+},
+d9:{
+  label:"Decision 9: First-Time Riders, Tourism Context & De-Escalation",
+  ctx:"<b>Video context:</b> Local resident Diwakar notes that outside visitors and tourists previously struggled with Banaras traffic and will rely heavily on the new ropeway to reach central destinations.",
+  dq:"Discussion Question 2: Why is brief role-play practice more effective than passive slide decks when training front-line staff to handle anxious crowds during peak festival periods?",
+  vocab:["de-escalation","microlearning","role-play script","cultural competence"],
+  scene:`Many passengers &mdash; including pilgrims, families with luggage, and first-time cable-car riders &mdash; may feel anxious about heights, unfamiliar gates, or long queues. You must develop the <strong>front-line communication and de-escalation package</strong>.`,
+  opts:[
+    {t:"Develop bite-sized microlearning cards and realistic bilingual role-play scripts covering anxious riders, oversized luggage rules, delayed restarts, and calm tone/body-language de-escalation — practiced in 10-minute shift huddles.", pts:3, fb:"Superb behavioral training! Microlearning plus brief live role-play builds real composure and polite consistency when queues get tense."},
+    {t:"Add a neat bullet list of “Polite Service Tips” inside the staff handbook without role-play practice or exact phrasing for tense scenarios.", pts:2, fb:"Well-meaning, but reading polite tips rarely translates into calm spoken responses during loud, crowded rush hours."},
+    {t:"Tell staff to avoid speaking when queues build up and simply point silently toward wall posters to speed up passenger flow.", pts:1, fb:"Poor communication strategy. Silent gesturing confuses stressed first-time visitors and often escalates frustration and boarding hesitation."},
+    {t:"Include assertive script lines telling attendants to shout over the crowd or threaten fines whenever tourists pause at the moving cabin doorway.", pts:-1, fb:"Counterproductive and unsafe! Aggressive confrontation increases panic, distracts boarding riders, and damages public trust in Varanasi&rsquo;s flagship transit service."}
+  ],
+  next:"d10"
+},
+d10:{
+  label:"Decision 10: Assessment Design & Practical Certification Rubrics",
+  vocab:["authentic assessment","practical rubric","pass threshold","critical-item mastery"],
+  ctx:"<b>Video context:</b> The Divisional Commissioner emphasizes that this is the first time a ropeway serves as urban public transport in India, making rigorous pre-launch testing and operator readiness vital.",
+  scene:`An external vendor sends over a draft <strong>operator certification exam</strong>: 20 simple true/false trivia items (e.g., &ldquo;True or False: The Kashi Ropeway is roughly 4 km long&rdquo;) with a <strong>50% passing score</strong> and no practical test.`,
+  opts:[
+    {t:"Replace it with an authentic assessment: a scenario-based written check requiring high accuracy on critical safety rules, PLUS an observed practical rubric demanding zero critical errors during startup, abnormal stop, and emergency callouts.", pts:3, fb:"Gold-standard evaluation! Trivia checks memory; scenario items and zero-error practical rubrics verify whether an operator can act safely under real conditions."},
+    {t:"Swap the true/false trivia for harder multiple-choice engineering questions, while keeping certification paper-only with no hands-on observed demonstration.", pts:2, fb:"Better cognitive rigor, but a paper-only exam still cannot verify physical panel handling, intercom clarity, or calm composure under time pressure."},
+    {t:"Keep the 20 true/false questions and simply raise the passing score from 50% to 75% so the certification looks stricter on paper.", pts:1, fb:"Cosmetic fix. Raising the pass mark on trivial questions still fails to measure real operational competence."},
+    {t:"Turn the exam into a group oral quiz where trainees answer aloud together and mark everyone “Pass” if they attended the full classroom day.", pts:-1, fb:"Invalid assessment! Attendance is not competence, and group quizzes hide individual knowledge gaps in safety-critical roles."}
+  ],
+  next:"e2"
+},
+e2:{
+  label:"EMERGENCY 2: Post-Launch Training Gap & Outdated SOPs",
+  isEmergency:true,
+  ctx:"<b>Video context:</b> High daily ridership (~96,000 targeted across Cantonment, Vidyapith, and Church Square) means small procedural slips at a single busy station quickly repeat across dozens of shifts.",
+  vocab:["safety stand-down","revision control","comprehension check","corrective action"],
+  scene:`<strong>CRITICAL POST-LAUNCH ALERT:</strong> Two near-miss reports arrive from Vidyapith Station on the same afternoon: a night-shift attendant bypassed a fault-acknowledgment step because a new digital prompt appeared in English only, and a trainee admitted following an <strong>old printed SOP binder</strong> instead of the revised cabin-door obstruction procedure.`,
+  opts:[
+    {t:"Trigger an immediate shift-wide safety stand-down briefing, issue one controlled bilingual bulletin replacing all outdated binders, run quick 1-on-1 platform comprehension checks, and redesign the LMS revision-control and translation workflow.", pts:2, fb:"Exemplary crisis containment! Addressing immediate risk across shifts while fixing the root cause (language and version control) stops repeat incidents permanently."},
+    {t:"Email a long English-only memo to station managers asking them to “read the shared drive more carefully,” while leaving old paper binders on station desks.", pts:1, fb:"Ineffective response. An English-only email fails the exact staff affected by the language gap, and leaving old binders out invites the next error."},
+    {t:"Delete the two near-miss notes from the training audit file so quarterly launch metrics stay spotless, and plan a casual refresher talk “sometime next quarter.”", pts:0, isGameOver:true, fb:"<strong>GAME OVER.</strong> Suppressing near-miss signals turns fixable training flaws into inevitable serious accidents and violates core safety governance."}
+  ],
+  next:"d11"
+},
+d11:{
+  label:"Decision 11: Shift Schedules, Memory Decay & Refresher Cadence",
+  ctx:"<b>Video context:</b> As an urban public-transit corridor rather than an occasional ride, the system runs continuous daily service across rotating shifts.",
+  vocab:["spaced repetition","refresher training","shift handover","skill retention"],
+  scene:`Within months of launch, routine daily trips feel predictable, causing operators to forget rare abnormal events &mdash; such as auxiliary-drive switchover or manual evacuation rigging. You must design the <strong>ongoing refresher training schedule</strong>.`,
+  opts:[
+    {t:"Build a spaced-repetition cadence into shift handovers: 5-minute monthly toolbox talks, quarterly micro-refreshers on low-frequency faults, semi-annual live emergency drills, and individual license tracking logs.", pts:3, fb:"Smart, sustainable retention design! Short, frequent practice fits rotating transit shifts and keeps rarely used emergency reflexes sharp."},
+    {t:"Schedule one full-day annual classroom lecture covering every topic at once, with no shorter quarterly refreshers or hands-on drills in between.", pts:2, fb:"Better than nothing, but a single yearly &ldquo;information dump&rdquo; suffers steep memory decay and misses rotating staff on leave."},
+    {t:"Place optional self-study PDF packets in the staff breakroom, relying on motivated operators to read them during quiet moments.", pts:1, fb:"Unreliable transfer. Optional breakroom reading rarely reaches every shift consistently and provides zero verification of retention."},
+    {t:"Treat initial onboarding certification as permanent, eliminating refresher requirements unless a serious incident actually occurs.", pts:-1, fb:"Dangerous policy! Operational skills and emergency recall decay steadily without practice; waiting for an accident guarantees preventable harm."}
+  ],
+  next:"d12"
+},
+d12:{
+  label:"Decision 12: Evaluating Training Impact & Executive Reporting",
+  ctx:"<b>Video context:</b> With nearly ₹700 crore invested in public infrastructure, stakeholders expect verifiable operational safety and reliable daily mobility &mdash; not just classroom attendance counts.",
+  vocab:["Kirkpatrick model","leading indicators","continuous improvement","behavior change"],
+  scene:`Three months after launch, the operations board asks whether your training programme worked. Post-course surveys show <strong>94% of trainees &ldquo;enjoyed the slides and refreshments.&rdquo;</strong> You also have real data on fault-response times, fare-gate override errors, near-miss logs, and passenger feedback.`,
+  opts:[
+    {t:"Deliver a multi-level evaluation report (Kirkpatrick Levels 1–4): pairing trainee feedback with observed on-the-job behavior checks, fault-response and gate-delay trends, near-miss reporting quality, and prioritized module revisions for next quarter.", pts:3, fb:"Masterful executive reporting! Moving beyond &ldquo;smile sheets&rdquo; proves real operational impact and turns field evidence into continuous curriculum improvement."},
+    {t:"Present the 94% enjoyment rating alongside written test pass rates, leaving out actual station KPIs and observed platform behavior trends.", pts:2, fb:"Incomplete evaluation. Levels 1 and 2 show trainees liked and remembered the course, but omit whether performance actually improved on the platform."},
+    {t:"Report only total classroom hours delivered and total binders printed as evidence that the workforce is fully ready.", pts:1, fb:"Output metric, not outcome! Counting hours or pages printed never proves staff apply procedures safely under pressure."},
+    {t:"Conceal the minor fare-gate override errors and delay figures from the slide deck so executives see only the flattering 94% satisfaction score.", pts:-1, fb:"Unethical reporting! Hiding real operational signals blinds leadership to emerging gaps and undermines trust in the entire training function."}
+  ],
+  next:"final"
+}
+};
+
+/* ── HELPERS ── */
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+}
+
+function buildDots(id){
+  const stageMap={d1:0,d2:1,d3:2,d4:3,d5:4,d6:5,e1:6,d7:7,d8:8,d9:9,d10:10,e2:11,d11:12,d12:13};
+  const cur=stageMap[id] ?? 14;
+  const el=document.getElementById('dots');
+  el.innerHTML='';
+  el.setAttribute('aria-label','Step '+(cur+1)+' of 14');
+  for(let i=0;i<14;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<cur?' done':i===cur?(N[id]?.isEmergency?' emg':' active'):'');
+    el.appendChild(d);
+  }
+}
+
+function rate(opt,node){
+  if(opt.isGameOver) return {cls:'rf', label:'Programme Failure', tag:'Fatal'};
+  if(opt.pts===3)    return {cls:'r3', label:'Excellent', tag:'+3'};
+  if(opt.pts===2)    return {cls:'r2', label:node.isEmergency?'Best Action':'Good', tag:'+2'};
+  if(opt.pts===1)    return {cls:'r1', label:'Weak', tag:'+1'};
+  return {cls:'r0', label:'Poor', tag:'\u22121'};
+}
+
+function setScore(delta){
+  S.score+=delta;
+  const el=document.getElementById('score');
+  el.textContent=S.score+' pts';
+  el.classList.toggle('neg',S.score<0);
+}
+
+/* ── SHOW SCENARIO NODE ── */
+function show(id){
+  curId=id;
+  const node=N[id];
+  S.answered=false;
+  document.getElementById('fb').className='fbox';
+  const nb=document.getElementById('nxt');
+  nb.className='nxt'; nb.onclick=null;
+  buildDots(id);
+  document.getElementById('lbl').textContent=node.label;
+
+  let html='';
+  if(node.isEmergency) html+=`<div class="emg-alert" role="alert"><span aria-hidden="true">&#9888;</span> Emergency &mdash; critical training-integrity decision required.</div>`;
+  if(node.ctx) html+=`<div class="context-tag">${node.ctx}</div>`;
+  if(node.vocab) html+=`<div class="vocab-row">Key vocabulary: ${node.vocab.map(v=>`<span class="vpill">${v}</span>`).join('')}</div>`;
+  if(node.dq) html+=`<div class="dq-box"><em>${node.dq}</em></div>`;
+  document.getElementById('scene').innerHTML=html+node.scene;
+
+  curShuffled=shuffle(node.opts.slice());
+
+  const el=document.getElementById('opts');
+  el.innerHTML='';
+  curShuffled.forEach((opt,i)=>{
+    const r=rate(opt,node);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='opt-btn';
+    btn.dataset.rating=r.cls;
+    const txt=document.createElement('span'); txt.textContent=opt.t;
+    const tag=document.createElement('span'); tag.className='ptag '+r.cls; tag.textContent=r.tag;
+    btn.append(txt,tag);
+    btn.addEventListener('click',()=>pick(i,btn));
+    el.appendChild(btn);
+  });
+}
+
+/* ── OPTION SELECTION ── */
+function pick(di, btn){
+  if(S.answered || btn.disabled) return;
+  const node=N[curId];
+  const opt=curShuffled[di];
+  const r=rate(opt,node);
+  const btns=[...document.querySelectorAll('.opt-btn')];
+  const fb=document.getElementById('fb');
+  const nb=document.getElementById('nxt');
+  const badge=`<span class="fb-rate">${r.label}${opt.isGameOver?'':' \u00b7 '+r.tag}</span><br>`;
+
+  S.log.push({label:node.label, choice:opt.t, cls:r.cls, tag:r.tag});
+
+  if(!node.isEmergency && opt.pts===-1){
+    setScore(-1);
+    S.tally.r0++;
+    btn.disabled=true;
+    btn.classList.add(r.cls,'picked');
+    btn.querySelector('.ptag').classList.add('show');
+    fb.className='fbox fb-r0 show';
+    fb.innerHTML=badge+opt.fb+"<br><br><strong>Penalty: &minus;1 point. Please evaluate the remaining options.</strong>";
+    return;
+  }
+
+  S.answered=true;
+  if(!opt.isGameOver) setScore(opt.pts);
+  S.tally[r.cls]++;
+
+  btns.forEach(b=>{
+    b.disabled=true;
+    b.classList.add(b.dataset.rating);
+    b.querySelector('.ptag').classList.add('show');
+    if(b===btn || b.classList.contains('picked')) b.classList.add('picked');
+    else b.classList.add('dim');
+  });
+
+  fb.className='fbox fb-'+r.cls+' show';
+  fb.innerHTML=badge+opt.fb;
+  if(window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+
+  nb.className='nxt show';
+  if(opt.isGameOver){
+    nb.textContent='See Final Summary'; nb.onclick=()=>showFinal(true);
+  } else if(node.next==='final'){
+    nb.textContent='See Final Summary'; nb.onclick=()=>showFinal(false);
+  } else if(N[node.next] && N[node.next].isEmergency){
+    nb.textContent='Proceed to Emergency Scenario \u2192'; nb.onclick=()=>show(node.next);
+  } else {
+    nb.textContent='Next Scenario \u2192'; nb.onclick=()=>show(node.next);
+  }
+  nb.focus({preventScroll:true});
+}
+
+/* ── FINAL SCORE DISPLAY ── */
+function showFinal(gameOver){
+  const s=S.score, max=S.maxScore, pct=Math.max(0, Math.min(100, Math.round(s/max*100)));
+  let grade;
+  if(gameOver)    grade="Training Programme Suspended — Safety Review Required.";
+  else if(s>=36)  grade="Lead Urban Transit Training Architect.";
+  else if(s>=28)  grade="Senior Instructional Designer — Operations Ready.";
+  else if(s>=20)  grade="Developing Ropeway Training Specialist.";
+  else            grade="Needs Further Instructional & Safety Alignment.";
+
+  const barColor = gameOver ? 'var(--rf-bd)' : pct>=90 ? 'var(--r3-bd)' : pct>=70 ? '#84B64A' : pct>=50 ? 'var(--r1-bd)' : 'var(--rf-bd)';
+
+  const summary = gameOver
+    ? "A critical compromise during a safety-escalation scenario terminated the simulation early. In public transport ropeways, training integrity, transparent risk escalation, and honest near-miss reporting are non-negotiable protections for passengers and staff."
+    : "You worked through the core professional dilemmas of designing training material for India\u2019s first urban public-transport ropeway \u2014 from bilingual plain-language OEM localization and tactile-path crowd flow to fog decision trees, LOTO task sheets, inter-agency urban rescue manuals, and Kirkpatrick-style evaluation.";
+
+  const dq3 = "Discussion Question 3: On a high-profile urban infrastructure project with fixed inauguration deadlines, how can a training developer defend safety rigor without becoming a bureaucratic bottleneck?";
+
+  const labels={r3:'Excellent',r2:'Good',r1:'Weak',r0:'Poor',rf:'Fatal'};
+  const tally=Object.keys(labels).filter(k=>S.tally[k]>0)
+    .map(k=>`<span class="tchip ${k}">${labels[k]} \u00d7 ${S.tally[k]}</span>`).join('');
+
+  const logItems=S.log.map(entry=>
+    `<div class="log-item">
+       <div><div class="log-step">${escapeHtml(entry.label)}</div><div class="log-choice">${escapeHtml(entry.choice)}</div></div>
+       <span class="ptag ${entry.cls}">${escapeHtml(entry.tag)}</span>
+     </div>`
+  ).join('');
+
+  document.getElementById('gc').innerHTML=`
+    <div class="fin">
+      <div class="fin-lbl">Readiness Review &mdash; Kashi Ropeway Training Programme</div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:4px">Your Final Score</div>
+      <div class="fin-num">${s}</div>
+      <div class="fin-max">out of ${max} points</div>
+      <div class="bar-bg"><div class="bar-fill" id="bfill" style="background:${barColor}"></div></div>
+      <div class="tally" aria-label="Score breakdown">${tally}</div>
+      <div class="fin-grade">${grade}</div>
+      <div class="fin-text">${summary}</div>
+      <div class="dq-box" style="margin-top:1rem;text-align:left"><em>${dq3}</em></div>
+      <details class="log-wrap">
+        <summary>Review your decision log (${S.log.length} selections)</summary>
+        <div class="log-list">${logItems}</div>
+      </details>
+      <div class="vfooter">Key Concepts Covered:
+        ${["training needs analysis","plain language","job aids","scenario-based learning","universal accessibility","version control","inter-agency coordination","LOTO","microlearning","authentic assessment","spaced repetition","Kirkpatrick model"].map(v=>`<span class="vpill">${v}</span>`).join('')}
+      </div>
+      <div class="fin-actions">
+        <button class="replay" type="button" onclick="restartGame()">Restart Simulation</button>
+        <button class="sec-btn" type="button" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>`;
+  setTimeout(()=>{const b=document.getElementById('bfill');if(b)b.style.width=pct+'%';},120);
+}
+
+function escapeHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function restartGame(){
+  document.getElementById('gc').innerHTML=GAME_HTML;
+  S.score=0; S.answered=false; S.tally={r3:0,r2:0,r1:0,r0:0,rf:0}; S.log=[];
+  show('d1');
+  window.scrollTo({top:0});
+}
+
+document.getElementById('start').addEventListener('click',()=>{
+  document.getElementById('intro').hidden=true;
+  document.getElementById('gc').hidden=false;
+  window.scrollTo({top:0});
+  show('d1');
+});
+</script>
+</body>
+</html>
